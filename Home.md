@@ -1,10 +1,11 @@
 Welcome to the Code Controller library wiki!
 
-The below topics will guide you through all of the different control types and general features you need to be aware of.
-Table of Contents:
-[Prerequisites](https://github.com/yokiano/code_controller/wiki#prerequisites)
-[Controllers](https://github.com/yokiano/code_controller/wiki#controllers)
-[Dynamic Label and Plotter](https://github.com/yokiano/code_controller/wiki#dynamic-label-and-plotter)
+The below topics will guide you through all of the different control types and general features you need to be aware of.  
+  
+Table of Contents:  
+[Prerequisites](https://github.com/yokiano/code_controller/wiki#prerequisites)  
+[Controllers](https://github.com/yokiano/code_controller/wiki#controllers)  
+[Dynamic Label and Plotter](https://github.com/yokiano/code_controller/wiki#dynamic-label-and-plotter)  
 
 ## Prerequisites  
 
