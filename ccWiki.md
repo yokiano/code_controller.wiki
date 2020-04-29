@@ -1,12 +1,16 @@
 Welcome to the Code Controller library wiki!
 
-The below topics will guide you through all of the different control types and general features you need to be aware of.  
+The below topics will guide you through all of the different control types and features that you need to be aware of.  
   
 Table of Contents:  
-[Prerequisites](https://github.com/yokiano/code_controller/wiki#prerequisites)  
+>[Prerequisites](https://github.com/yokiano/code_controller/wiki#prerequisites)  
 [Controllers](https://github.com/yokiano/code_controller/wiki#controllers)  
 [Dynamic Label and Plotter](https://github.com/yokiano/code_controller/wiki#dynamic-label-and-plotter)  
-
+[Additional Features](https://github.com/yokiano/code_controller/wiki#additional-features)  
+>>[Value Registry](https://github.com/yokiano/code_controller/wiki#value-registry)  
+   [Remove and Refactor](https://github.com/yokiano/code_controller/wiki#remove-and-refactor)  
+   [Fast Layout](https://github.com/yokiano/code_controller/wiki#fast-layout)  
+  
 ## Prerequisites  
 
 ### Installation 
@@ -66,7 +70,7 @@ An example of controller declaration (in this case a slider) -
 ``` ccDouble("mySlider") { range = 3.0..10.0 } ```    
 A declaration of a gui controller consists of the following parts - (1) the controller type function which is ccDouble in the above case, (2) the ID of the controller which is the first function argument. each unique ID represents a single controller. (3) an optional configuration block with additional parameters, in the above case it defines the range of the slider value.
   
-Each controller has an optional fallback value which will be returned from the declaring function in case the code controller panel is inactive (Panel can be disabled from the top left corner using the power button). 
+Each controller has an optional fallback value which will be returned from the declaring function in case the code controller panel is inactive (Panel can be disabled from the top left corner using the power button).   
 Let's examine all of the different control types and their configuration parameters.
  
 1. ### Slider - _ccDouble()_
@@ -76,7 +80,7 @@ Let's examine all of the different control types and their configuration paramet
       1. fallback value (optional). default is _0.0_ .
    1. Configuration Parameters 
       1. range (ClosedFloatingPointRange<Double>) - determines the slider range.
-      1. default (Double) - determines the initial value on startup (in case no value is already saved in local conf file, explained in the local conf section)
+      1. default (Double) - determines the initial value on startup (in case no value is already saved in _value registry_ file, explained in the _value registry_ section)
    1. Full example and use case:
       ```kotlin
          val someNumber = ccDouble("sliderID", fallback = 3.0) {  
@@ -86,12 +90,12 @@ Let's examine all of the different control types and their configuration paramet
          magicallyCreateACircle(radius = someNumber)
       ```  
 1. ### Toggle - _ccBool()_
-   1. Returns a Boolean value according to the button state
+   1. Returns a Boolean value according to the toggle button state
    1. Arguments:
       1. ID string (required)
       1. fallback value (optional). default is _true_.
    1. Configuration Parameters 
-      1. default (Boolean) - determines the initial value on startup (in case no value is already saved in local conf file, explained in the local conf section)
+      1. default (Boolean) - determines the initial value on startup (in case no value is already saved in the _value registry_ file, explained in the _value registry_ section)
    1. Full example and use case:
       ```kotlin
          if (ccBool("Decide If") {default = false}) {
@@ -105,7 +109,7 @@ Let's examine all of the different control types and their configuration paramet
       1. fallback value (optional). default is _Pair(0.0,0.0)_.
    1. Configuration Parameters 
       1. setRange(xMin: Double, yMin: Double, xMax: Double, yMax: Double) - determines the most left top and right bottom corner values. 
-      1. default (Pair<Double,Double>) - determines the initial value on startup (in case no value is already saved in local conf file, explained in the local conf section)
+      1. default (Pair<Double,Double>) - determines the initial value on startup (in case no value is already saved in _value registry_ file, explained in the _value registry_ section)
    1. Full example and use case:
       ```kotlin
       ccVec2("my element position") {  
@@ -128,7 +132,7 @@ Note: The ID should be unique. Declaring 2 different labels with the same ID wil
 Instantly creates a simple XY-line-chart that plots a desired XY coordinate.  
 Basic Usage - 
 ```kotlin
-ccPlot("line title",xValue, yValue)  // (supported value type is only _Double_ at the moment)
+ccPlot("line title",xValue, yValue)  // (supported value type is only Double at the moment)
 ``` 
 
   
@@ -139,7 +143,7 @@ ccPlot("only last 100", seconds, magnitude, howMany = 100)
 ```  
   
 **Note:**  
-Sometimes the interval between function calls to _ccPlot()_ or _CCinfo()_ are too short and can cause the dynamic label value to flicker too fast or the plotter line chart to be overwhelmed with data to a point that it is not readable.
+Sometimes the interval between function calls to _ccPlot()_ or _CCinfo()_ is too short and can cause the dynamic label value to flicker too fast or the to plotter line chart to be overwhelmed with data points so it is not readable.
 In those cases, you can use an argument named _reduceCalls_, that will take a number between 0 to 1 and will use probability to reduce the amount of function calls that actually counts as "real".  
 Usage Example:  
 ```kotlin
@@ -147,3 +151,28 @@ ccInfo("label title", "${someExpression}" , reduceCalls = 0.8)
 ccPlot("line title", xValue, yValue, howMany = 150, reduceCalls = 0.8)
 ```  
 The above example will reduce/disregard 80% of the function calls to ccInfo and ccPlot.
+
+## Additional Features  
+
+### Value Registry  
+The value registry let's you to save the value of each of the displayed controllers to a local registry so when you are restarting your program (and with it the cc panel), the saved value will be present on startup.  
+Currently the value registry allows 3 operations and all are accessible through **right click** on any of the active controllers:  
+- Save Value: The registry key is a combination of the controller type and the ID of that controller.  
+- Load Value: Will instantly change the value of the controller to the saved value.  
+- Delete Saved Value: Will remove the value associated with the controller, if exists.   
+
+### Remove and Refactor  
+Currently an experimental feature, but can improve your user experience dramatically if used correctly and with care.
+It's accessible through right clicking on any controller. Once clicked it will remove the controller gui element from the cc panel and will also **replace all of the controller declarations (e.g "_ccDouble("remove me later")_" ) in your program's source code with the currently applied value.**  
+**Important** - as we are aware that any source code refactoring is a terrifying and potentially destructive operation, any file that is changed through this process will be backed up and saved prior to the refactor. As of now, the backup files will be placed in a folder named ccBackup under the same directory of the refactored file.  
+  
+### Fast Layout
+Due to the (intended) lack of layout flexibility and Because the cc panel is an additional window that can include several panes, you might want to move the panel around and resize those panes quite frequently. Therefore we tried to make the interaction with the layout as productive as possible. And because it was fun too.   
+These are your options:  
+- **Right click anywhere and drag**: will move the cc panel around. 
+- **Middle click and drag**: Used to resize the whole cc panel. It will effect the closest edge to the initial mouse click.
+- **Left click and drag on a pane**: Will resize only that pane. if the most left and right edges are clicked, it will have similar effect as the Middle button (resize the cc panel). 
+  
+  
+  
+  
