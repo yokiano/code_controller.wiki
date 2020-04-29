@@ -12,6 +12,7 @@ Table of Contents:
 ### Installation 
 Before the fun begins you will need to include the code controller library in your project. 
 The easiest way to do it is using Gradle which involves copying and pasting of only few lines of code.  
+  
 **Using gradle with kotlin script (build.gradle.kts file):**
 ```kotlin
 repositories {
@@ -61,7 +62,8 @@ fun main() {
 
 ## Controllers:  
 
-An example of controller declaration (in this case a slider) - ``` ccDouble("mySlider") { range = 3.0..10.0 } ```    
+An example of controller declaration (in this case a slider) -  
+``` ccDouble("mySlider") { range = 3.0..10.0 } ```    
 A declaration of a gui controller consists of the following parts - (1) the controller type function which is ccDouble in the above case, (2) the ID of the controller which is the first function argument. each unique ID represents a single controller. (3) an optional configuration block with additional parameters, in the above case it defines the range of the slider value.
   
 Each controller has an optional fallback value which will be returned from the declaring function in case the code controller panel is inactive (Panel can be disabled from the top left corner using the power button). 
@@ -115,30 +117,30 @@ Let's examine all of the different control types and their configuration paramet
       ```  
 
 ## Dynamic Label and Plotter  
-Code Controller comes with those two additional elements to help debugging and understanding your software behavior: XY-Plotter and Dynmic label. 
+Code Controller includes two additional tools to help debugging and understanding your software behavior - XY-Plotter and Dynmic label. 
 
 ### Dynamic Label: _ccInfo()_
-Easily display the value of a variable or expression and update that value each time the _ccInfo()_ function is called.  
+Easily display the value of a variable or expression in a "live" manner, the value is updated each time the _ccInfo()_ function is called.  
 Usage - ```ccInfo("Label Title", "${SomeVariable}") ```  
 Note: The ID should be unique. Declaring 2 different labels with the same ID will create overrides between the 2 labels.  
   
 ### Plotter: _ccPlot()_  
-Creates a simple XY-line-chart that plots a desired XY coordinate  
-Simple Usage - 
+Instantly creates a simple XY-line-chart that plots a desired XY coordinate.  
+Basic Usage - 
 ```kotlin
 ccPlot("line title",xValue, yValue)  // (supported value type is only _Double_ at the moment)
 ``` 
 
   
 To limit the amount of visible data points you can use the _howMany_ argument. for example ```howMany = 100``` will result that only the last 100 data points will be visible in the line chart.  
-Usage example:  
+_howMany_ Usage Example:  
 ```kotlin  
 ccPlot("only last 100", seconds, magnitude, howMany = 100) 
 ```  
   
 **Note:**  
-Sometimes the interval between function calls to _ccPlot()_ or _CCinfo()_ are too short and cause the info label to flicker or the plotter line chart to be overwhelmed with data.
-In those cases, you can use the argument named _reduceCalls_, that will take a number between 0 to 1 and will use probability to reduce the amount of function calls that actually counts as "real".  
+Sometimes the interval between function calls to _ccPlot()_ or _CCinfo()_ are too short and can cause the dynamic label value to flicker too fast or the plotter line chart to be overwhelmed with data to a point that it is not readable.
+In those cases, you can use an argument named _reduceCalls_, that will take a number between 0 to 1 and will use probability to reduce the amount of function calls that actually counts as "real".  
 Usage Example:  
 ```kotlin
 ccInfo("label title", "${someExpression}" , reduceCalls = 0.8)
