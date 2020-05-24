@@ -3,13 +3,13 @@ Welcome to the Code Controller library wiki!
 The below topics will guide you through all of the different control types and features that you need to be aware of.  
   
 Table of Contents:  
->[Prerequisites](https://github.com/yokiano/code_controller/wiki#prerequisites)  
-[Controllers](https://github.com/yokiano/code_controller/wiki#controllers)  
-[Dynamic Label and Plotter](https://github.com/yokiano/code_controller/wiki#dynamic-label-and-plotter)  
-[Additional Features](https://github.com/yokiano/code_controller/wiki#additional-features)  
->>[Value Registry](https://github.com/yokiano/code_controller/wiki#value-registry)  
-   [Remove and Refactor](https://github.com/yokiano/code_controller/wiki#remove-and-refactor)  
-   [Fast Layout](https://github.com/yokiano/code_controller/wiki#fast-layout)  
+>[Prerequisites](https://github.com/yokiano/code_controller/wiki/ccWiki#prerequisites)  
+[Controllers](https://github.com/yokiano/code_controller/wiki/ccWiki#controllers)  
+[Dynamic Label and Plotter](https://github.com/yokiano/code_controller/wiki/ccWiki#dynamic-label-and-plotter)  
+[Additional Features](https://github.com/yokiano/code_controller/wiki/ccWiki#additional-features)  
+>>[Value Registry](https://github.com/yokiano/code_controller/wiki/ccWiki#value-registry)  
+   [Remove and Refactor](https://github.com/yokiano/code_controller/wiki/ccWiki#remove-and-refactor)  
+   [Fast Layout](https://github.com/yokiano/code_controller/wiki/ccWiki#fast-layout)  
   
 ## Prerequisites  
 
@@ -66,24 +66,25 @@ fun main() {
 
 ## Controllers:  
 
-An example of controller declaration (in this case a slider) -  
-``` ccDouble("mySlider") { range = 3.0..10.0 } ```    
-A declaration of a gui controller consists of the following parts - (1) the controller type function which is ccDouble in the above case, (2) the ID of the controller which is the first function argument. each unique ID represents a single controller. (3) an optional configuration block with additional parameters, in the above case it defines the range of the slider value.
+The format of a controller declaration -  
+``` ccType("ID",<optional args>) { configuration block } ```    
+A declaration of a gui controller consists of the following parts - (1) the controller type function, e.g ccDouble. (2) the ID of the controller which is the first function argument. each ID and type combination represents a single controller. (3) Optional arguments like 'range', 'default' etc. (4) An optional configuration block which is an alternative to the optional arguments.
   
-Each controller has an optional fallback value which will be returned from the declaring function in case the code controller panel is inactive (Panel can be disabled from the top left corner using the power button).   
-Let's examine all of the different control types and their configuration parameters.
+*In case the CC panel is inactive (Can be disabled from the power button in top left corner), returned value will be the default value.   
+
  
 1. ### Slider - _ccDouble()_
    1. Returns a Double value between the defined range.
    1. Arguments:
-      1. ID string (required)
-      1. fallback value (optional). default is _0.0_ .
-   1. Configuration Parameters 
-      1. range (ClosedFloatingPointRange<Double>) - determines the slider range.
-      1. default (Double) - determines the initial value on startup (in case no value is already saved in _value registry_ file, explained in the _value registry_ section)
+      1. id: String (required)
+      1. default: Double (optional). if not specified default will be _0.0_ .
+      1. range: ClosedFloatingPointRange<Double> (optional). 
+   1. Configuration Parameters exposed:
+      1. range: ClosedFloatingPointRange<Double> - determines the slider range.
+      1. default: Double - determines the initial value on startup (in case no value is already saved in _value registry_ , explained in the _value registry_ section)
    1. Full example and use case:
       ```kotlin
-         val someNumber = ccDouble("sliderID", fallback = 3.0) {  
+         val someNumber = ccDouble("sliderID") {  
          range = 3.0..10.0 
          default = 5.8
          }
@@ -92,24 +93,26 @@ Let's examine all of the different control types and their configuration paramet
 1. ### Toggle - _ccBool()_
    1. Returns a Boolean value according to the toggle button state
    1. Arguments:
-      1. ID string (required)
-      1. fallback value (optional). default is _true_.
-   1. Configuration Parameters 
-      1. default (Boolean) - determines the initial value on startup (in case no value is already saved in the _value registry_ file, explained in the _value registry_ section)
+      1. id: String (required)
+      1. default: Boolean (optional). if not specified default will be _true_.
+   1. Configuration Parameters exposed
+      1. default: Boolean - determines the initial value on startup (in case no value is already saved in the _value registry_ file, explained in the _value registry_ section)
    1. Full example and use case:
       ```kotlin
-         if (ccBool("Decide If") {default = false}) {
+         if (ccBool("Decide If",true)) {
             // Do something
          }           
       ```  
 1. ### **XY Controller (2D Vector) - _ccVec2()_**
    1. Returns a kotlin _Pair_ type according to the controller X/Y coordinates.
    1. Arguments:
-      1. ID string (required)
-      1. fallback value (optional). default is _Pair(0.0,0.0)_.
-   1. Configuration Parameters 
+      1. id: String (required)
+      1. default: Pair<Double,Double> (optional). if not specified default will be _Pair(0.0,0.0)_.
+      1. range: Pair<Pair<Double,Double>,Pair<Double,Double>> 
+   1. Configuration Parameters exposed
+      1. default (Pair<Double,Double>) - determines the initial value on startup (in case no value is already saved in       _value registry_ file, explained in the _value registry_ section)
       1. setRange(xMin: Double, yMin: Double, xMax: Double, yMax: Double) - determines the most left top and right bottom corner values. 
-      1. default (Pair<Double,Double>) - determines the initial value on startup (in case no value is already saved in _value registry_ file, explained in the _value registry_ section)
+
    1. Full example and use case:
       ```kotlin
       ccVec2("my element position") {  
@@ -164,7 +167,7 @@ Currently the value registry allows 3 operations and all are accessible through 
 ### Remove and Refactor  
 Currently an experimental feature, but can improve your user experience dramatically if used correctly and with care.
 It's accessible through right clicking on any controller. Once clicked it will remove the controller gui element from the cc panel and will also **replace all of the controller declarations (e.g "_ccDouble("remove me later")_" ) in your program's source code with the currently applied value.**  
-**Important** - as we are aware that any source code refactoring is a terrifying and potentially destructive operation, any file that is changed through this process will be backed up and saved prior to the refactor. As of now, the backup files will be placed in a folder named ccBackup under the same directory of the refactored file.  
+**Important** - as we are aware that any source code refactoring is a terrifying and potentially destructive operation, any file that is changed through this process will be backed up and saved prior to the refactor. The backup files will be placed in a folder named ccBackup under the same directory of the refactored file.  
   
 ### Fast Layout
 Due to the (intended) lack of layout flexibility and Because the cc panel is an additional window that can include several panes, you might want to move the panel around and resize those panes quite frequently. Therefore we tried to make the interaction with the layout as productive as possible. And because it was fun too.   
