@@ -48,14 +48,15 @@ dependencies {
 If you are not using gradle, the jar file is available for manual download from [Bintray repository](https://bintray.com/yokiano/my-tools/code-controller), just make sure to use the latest version.
 
 ### Extending your class
-The preferred way to use the code controller API is to extend the class that you are working on with the helper class _CCAware_. After doing so you can freely use any of the API functions in that class.
+The preferred way to use the code controller API is to extend the class that you are working on with the helper class _CCAware_. After doing so you can freely use any of the API functions in that class including extension functions for the different types (Numbers,Boolean,Double Pair).
 ```kotlin
 class MyClass : CCAware {
-   val someNumber = ccDouble("some slider")
+   val someNumber1 = ccDouble("first slider")
+   val someNumber2 = 10.0.ccDouble("second slider") // will create a slider with 10.0 as the default value. 
 }
 ```
 
-If you are not able to extend your class, you can invoke any of the API function by referring to the CodeController object (kotlin singleton).
+If you are not able to extend your class, you can invoke the basic API functions by referring to the CodeController object (kotlin singleton).
 ```kotlin 
 fun main() {
   val someNumber = CodeController.ccDouble("some slider")
@@ -68,7 +69,7 @@ fun main() {
 
 The format of a controller declaration -  
 ``` ccType("ID",<optional args>) { configuration block } ```    
-A declaration of a gui controller consists of the following parts - (1) the controller type function, e.g ccDouble. (2) the ID of the controller which is the first function argument. each ID and type combination represents a single controller. (3) Optional arguments like 'range', 'default' etc. (4) An optional configuration block which is an alternative to the optional arguments.
+A declaration of a gui controller consists of the following parts - (1) the controller type function, e.g ccDouble. (2) the ID (String) of the controller which is the first function argument. each ID and type combination represents a single controller. (3) Optional arguments like 'range', 'default' etc. (4) An optional configuration block which is an alternative to the optional arguments. 
   
 *In case the CC panel is inactive (Can be disabled from the power button in top left corner), returned value will be the default value.   
 
@@ -77,18 +78,20 @@ A declaration of a gui controller consists of the following parts - (1) the cont
    1. Returns a Double value between the defined range.
    1. Arguments:
       1. id: String (required)
-      1. default: Double (optional). if not specified default will be _0.0_ .
-      1. range: ClosedFloatingPointRange<Double> (optional). 
+      1. default: Double (optional). if not specified the default value is _0.0_ .
+      1. range: ClosedFloatingPointRange<Double> (optional). if not specified the default range is 0.0..1.0
    1. Configuration Parameters exposed:
       1. range: ClosedFloatingPointRange<Double> - determines the slider range.
       1. default: Double - determines the initial value on startup (in case no value is already saved in _value registry_ , explained in the _value registry_ section)
    1. Full example and use case:
       ```kotlin
-         val someNumber = ccDouble("sliderID") {  
+         val circleRadius = ccDouble("radius slider") {  
          range = 3.0..10.0 
          default = 5.8
-         }
+         } // example using the configuration block
+         val circleOffset = 400.0.ccDouble("offset slider",range = 0.0..800.0) // example using extension function + defining range in the function arguments.
          magicallyCreateACircle(radius = someNumber)
+         moveCircle(circleOffset)
       ```  
 1. ### Toggle - _ccBool()_
    1. Returns a Boolean value according to the toggle button state
@@ -109,13 +112,13 @@ A declaration of a gui controller consists of the following parts - (1) the cont
       1. id: String (required)
       1. default: Pair<Double,Double> (optional). if not specified default will be _Pair(0.0,0.0)_.
       1. range: Pair<Pair<Double,Double>,Pair<Double,Double>> 
-   1. Configuration Parameters exposed
+   1. Configuration Parameters/Methods exposed
       1. default (Pair<Double,Double>) - determines the initial value on startup (in case no value is already saved in       _value registry_ file, explained in the _value registry_ section)
       1. setRange(xMin: Double, yMin: Double, xMax: Double, yMax: Double) - determines the most left top and right bottom corner values. 
 
    1. Full example and use case:
       ```kotlin
-      ccVec2("my element position") {  
+      ccVec2("element position") {  
          setRange(1.0,0.0,6.0,2.0)  
          default = Pair(1.0,0.0)
       }.apply {  
